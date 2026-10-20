@@ -60,8 +60,9 @@ RES_DIR = PROJECTS_DIR / 'data' / 'resources'
 CSV_PATH = RES_DIR / 'ltca_closure.csv'
 API_URL = (
     "https://www.federalregister.gov/api/v1/documents.json?"
-    "conditions[term]=highly+migratory+species+fishery+closure&"
-    "conditions[publication_date][gte]=2010-01-01&order=newest"
+    "conditions[term]=loggerhead&"
+    "conditions[publication_date][gte]=2010-01-01&"
+    "order=newest"
 )
 
 
@@ -165,13 +166,15 @@ def get_new_closures():
         pub_date = d.get("publication_date")
         year = pub_date.split("-")[0] if pub_date else None
 
-        # Filter for relevant closure notices
-        if "loggerhead" in title or "highly migratory" in title:
+        # Filter for Pacific Loggerhead Conservation Area notices
+        if "loggerhead" in title and "conservation area" in title:
             closures.append({
                 "year": year,
-                "start": "",  # placeholder for extracted start date
-                "end": "",    # placeholder for extracted end date
-                "cl_link": url.replace("https://www.federalregister.gov/", "")
+                "start": "",
+                "end": "",
+                "cl_link": url.replace(
+                    "https://www.federalregister.gov/", ""
+                )
             })
     return closures
 

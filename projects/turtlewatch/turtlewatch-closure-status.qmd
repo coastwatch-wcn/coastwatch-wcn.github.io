@@ -32,9 +32,8 @@ anchor-sections: false
 
 
 <p id="closure-description">
-  Loading closure information...
+  Drift Gillnet Loggerhead Conservation Area Closure June 1 - August 31, 2026.
 </p>
-
 
 <!--
 <p id="closure-description">
@@ -43,7 +42,7 @@ anchor-sections: false
 -->
 
 <small>
-*[Closure status provided by NOAA Fisheries West Coast Regional Office](https://www.westcoast.fisheries.noaa.gov/)*
+*[Closure status provided by NOAA Fisheries West Coast Regional Office](https://www.federalregister.gov/documents/2026/06/02/2026-11021/fisheries-off-west-coast-states-the-highly-migratory-species-fishery-pacific-loggerhead-conservation)*
 </small>
 
 :::
@@ -192,7 +191,7 @@ The information on this page may be used and redistributed freely, but is not in
 document.addEventListener("DOMContentLoaded", () => {
 
   // === True for Closure, False for Open ===
-  const CLOSURE_ACTIVE = true;
+  const CLOSURE_ACTIVE = false;
 
   // === Update Closure Status Banner ===
   const banner = document.querySelector(".status-banner");
@@ -219,125 +218,6 @@ document.addEventListener("DOMContentLoaded", () => {
         day: "numeric"
       });
   }
-
-  // === Update Closure Description from Loggerhead Indicator CSV ===
-  fetch("data/resources/loggerhead_indx.csv")
-    .then(response => {
-      if (!response.ok) {
-        throw new Error("Failed to load loggerhead_indx.csv");
-      }
-      return response.text();
-    })
-    .then(csvText => {
-      const threshold = 0.77;
-      const currentYear = new Date().getFullYear();
-      const today = new Date();
-      today.setHours(23, 59, 59, 999);
-
-      const rows = csvText.trim().split(/\r?\n/);
-      const headers = rows[0].split(",").map(h => h.trim());
-
-      const dateIndex = headers.indexOf("date16");
-      const indicatorIndex = headers.indexOf("indicator");
-
-      if (dateIndex === -1 || indicatorIndex === -1) {
-        throw new Error("Missing date16 or indicator column");
-      }
-
-      const records = rows.slice(1)
-        .map(row => {
-          const columns = row.split(",");
-          const dateString = columns[dateIndex]?.trim();
-          const indicator = Number(columns[indicatorIndex]);
-
-          if (!dateString || !dateString.includes("/")) {
-            return null;
-          }
-
-          const parts = dateString.split("/").map(Number);
-
-          if (parts.length !== 3) {
-            return null;
-          }
-
-          const [month, day, yearValue] = parts;
-          const year = yearValue < 100 ? 2000 + yearValue : yearValue;
-
-          return {
-            date: new Date(year, month - 1, day),
-            indicator
-          };
-        })
-        .filter(record =>
-          record &&
-          !isNaN(record.date.getTime()) &&
-          Number.isFinite(record.indicator) &&
-          record.date.getFullYear() === currentYear &&
-          record.date <= today
-        )
-        .sort((a, b) => a.date - b.date);
-
-      const description = document.getElementById("closure-description");
-
-      if (!description) return;
-
-      let closureStart = null;
-      let latestClosure = null;
-
-      for (const record of records) {
-        if (record.indicator > threshold) {
-          if (closureStart === null) {
-            closureStart = record.date;
-          }
-        } else if (record.indicator < threshold && closureStart !== null) {
-          latestClosure = {
-            start: closureStart,
-            end: record.date
-          };
-
-          closureStart = null;
-        }
-      }
-
-      // If the latest closure is still active
-      if (closureStart !== null) {
-        latestClosure = {
-          start: closureStart,
-          end: null
-        };
-      }
-
-      const formatDate = date =>
-        date.toLocaleDateString("en-US", {
-          month: "long",
-          day: "numeric",
-          year: "numeric"
-        });
-
-      if (latestClosure) {
-        const startDate = formatDate(latestClosure.start);
-        const endDate = latestClosure.end
-          ? formatDate(latestClosure.end)
-          : "Present";
-
-        description.textContent =
-          `Drift Gillnet Loggerhead Conservation Area Closure ` +
-          `${startDate} - ${endDate}.`;
-      } else {
-        description.textContent =
-          `No loggerhead indicator closure period recorded in ${currentYear}.`;
-      }
-    })
-    .catch(error => {
-      console.error("Error updating closure description:", error);
-
-      const description = document.getElementById("closure-description");
-
-      if (description) {
-        description.textContent = "Closure information unavailable.";
-      }
-    });
-
 
   // === Load El Niño JSON ===
   fetch("data/json/elnino_last.json")
