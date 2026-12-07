@@ -193,7 +193,10 @@ def main() -> None:
     # Generate yearly summary if December
     if end_time.month == 12:
         yearly_plot = f"indicator_{end_time.year}.png"
-        RESULTS_DIR.joinpath(indicator_png).replace(RESULTS_DIR / yearly_plot)
+        shutil.copyfile(
+            RESULTS_DIR / indicator_png,
+            RESULTS_DIR / yearly_plot
+        )
 
 
 if __name__ == "__main__":
