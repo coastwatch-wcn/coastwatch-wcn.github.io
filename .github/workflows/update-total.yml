@@ -41,6 +41,11 @@ jobs:
       - name: Setup Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
+      - name: Test ERDDAP connectivity
+        run: |
+          curl -i --globoff --max-time 30 \
+            'https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41anommday.csv0?time[(last)]'
+
       - name: Run TOTAL update controller
         id: total_controller
         run: python projects/turtlewatch/scripts/control_total_data_2025.py
